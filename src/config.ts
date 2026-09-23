@@ -73,11 +73,87 @@ export async function apiFetch(
   return data;
 }
 
+import { getGlobalAlertHandler, AlertToastType } from "./context/AlertContext";
+
+function inferAlertType(title: string): AlertToastType {
+  const lower = title.toLowerCase();
+  if (
+    lower.includes("success") ||
+    lower.includes("saved") ||
+    lower.includes("created") ||
+    lower.includes("updated") ||
+    lower.includes("switched") ||
+    lower.includes("closed") ||
+    lower.includes("done")
+  ) {
+    return "success";
+  }
+  if (
+    lower.includes("error") ||
+    lower.includes("fail") ||
+    lower.includes("invalid") ||
+    lower.includes("denied")
+  ) {
+    return "error";
+  }
+  if (
+    lower.includes("warn") ||
+    lower.includes("validation") ||
+    lower.includes("required") ||
+    lower.includes("security") ||
+    lower.includes("check") ||
+    lower.includes("notice") ||
+    lower.includes("delete") ||
+    lower.includes("close")
+  ) {
+    return "warning";
+  }
+  return "info";
+}
+
 export function showAlert(
   title: string,
   message: string,
   buttons?: AlertButton[],
 ) {
+  const handler = getGlobalAlertHandler();
+  const type = inferAlertType(title);
+
+  // If there are multiple buttons or an interactive callback (e.g. Confirm / Cancel)
+  const isInteractiveModal =
+    buttons &&
+    (buttons.length > 1 ||
+      buttons.some(
+        (b) => b.style === "destructive" || (b.onPress && b.text !== "OK"),
+      ));
+
+  if (handler) {
+    if (isInteractiveModal) {
+      handler.showModal({
+        title,
+        message,
+        type,
+        buttons,
+      });
+      return;
+    }
+
+    // Modern floating animated toast notification
+    handler.showToast({
+      title,
+      message,
+      type,
+      duration: type === "error" ? 4500 : 3500,
+    });
+
+    // If a single OK button with onPress was supplied, execute it
+    if (buttons && buttons.length === 1 && buttons[0].onPress) {
+      buttons[0].onPress();
+    }
+    return;
+  }
+
+  // Graceful native fallback if invoked before AlertProvider mounts
   try {
     const btnList = buttons && buttons.length > 0 ? buttons : [{ text: "OK" }];
     Alert.alert(title, message, btnList, { cancelable: true });

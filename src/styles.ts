@@ -4,8 +4,8 @@ export const STATUS_BAR_PADDING =
   Platform.OS === "android"
     ? (StatusBar.currentHeight || 28) + 8
     : Platform.OS === "ios"
-    ? 48
-    : 16;
+      ? 48
+      : 16;
 
 export const colors = {
   bg: "#FAF7F2", // Warm off-white background

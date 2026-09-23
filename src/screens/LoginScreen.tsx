@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
-  View, Text, TextInput, TouchableOpacity,
-  ActivityIndicator, StyleSheet, ScrollView, Image
-} from 'react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
-import { useAuth } from '../context/AuthContext';
-import { apiFetch, showAlert } from '../config';
-import { colors, STATUS_BAR_PADDING } from '../styles';
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  StyleSheet,
+  ScrollView,
+  Image,
+} from "react-native";
+import { Eye, EyeOff } from "lucide-react-native";
+import { useAuth } from "../context/AuthContext";
+import { apiFetch, showAlert } from "../config";
+import { colors, STATUS_BAR_PADDING } from "../styles";
 
 export const LoginScreen: React.FC = () => {
   const { login } = useAuth();
@@ -15,28 +21,31 @@ export const LoginScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   // Login fields (Email OR Phone)
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
 
   // Register fields
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
   const handleLogin = async () => {
     if (!identifier.trim() || !password) {
-      showAlert('Error', 'Please enter your Email or Phone Number and Password');
+      showAlert(
+        "Error",
+        "Please enter your Email or Phone Number and Password",
+      );
       return;
     }
     setLoading(true);
     try {
-      const data = await apiFetch('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ identifier: identifier.trim(), password })
+      const data = await apiFetch("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
       await login(data.accessToken, data.user);
     } catch (err: any) {
-      showAlert('Login Failed', err.message);
+      showAlert("Login Failed", err.message);
     } finally {
       setLoading(false);
     }
@@ -44,29 +53,32 @@ export const LoginScreen: React.FC = () => {
 
   const handleRegister = async () => {
     if (!name.trim() || !password) {
-      showAlert('Error', 'Name and Password are required');
+      showAlert("Error", "Name and Password are required");
       return;
     }
     if (!email.trim() && !phone.trim()) {
-      showAlert('Error', 'Please enter either an Email address OR a Phone number');
+      showAlert(
+        "Error",
+        "Please enter either an Email address OR a Phone number",
+      );
       return;
     }
 
     setLoading(true);
     try {
-      const data = await apiFetch('/auth/register', {
-        method: 'POST',
+      const data = await apiFetch("/auth/register", {
+        method: "POST",
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim() || undefined,
           phone: phone.trim() || undefined,
-          password
-        })
+          password,
+        }),
       });
       await login(data.accessToken, data.user);
-      showAlert('Success', 'Account created! Now create your first Firm.');
+      showAlert("Success", "Account created! Now create your first Firm.");
     } catch (err: any) {
-      showAlert('Registration Failed', err.message);
+      showAlert("Registration Failed", err.message);
     } finally {
       setLoading(false);
     }
@@ -77,7 +89,7 @@ export const LoginScreen: React.FC = () => {
       {/* Logo */}
       <View style={s.logoBox}>
         <Image
-          source={require('../../assets/icon.png')}
+          source={require("../../assets/icon.png")}
           style={{ width: 92, height: 92, marginBottom: 12 }}
           resizeMode="contain"
         />
@@ -94,7 +106,9 @@ export const LoginScreen: React.FC = () => {
             setShowPassword(false);
           }}
         >
-          <Text style={[s.tabText, !isRegister && s.tabTextActive]}>Sign In</Text>
+          <Text style={[s.tabText, !isRegister && s.tabTextActive]}>
+            Sign In
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[s.tab, isRegister && s.tabActive]}
@@ -103,7 +117,9 @@ export const LoginScreen: React.FC = () => {
             setShowPassword(false);
           }}
         >
-          <Text style={[s.tabText, isRegister && s.tabTextActive]}>Create Account</Text>
+          <Text style={[s.tabText, isRegister && s.tabTextActive]}>
+            Create Account
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -134,10 +150,12 @@ export const LoginScreen: React.FC = () => {
               />
               <TouchableOpacity
                 style={s.eyeBtn}
-                onPress={() => setShowPassword(prev => !prev)}
+                onPress={() => setShowPassword((prev) => !prev)}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 activeOpacity={0.7}
-                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
                 accessibilityRole="button"
               >
                 {showPassword ? (
@@ -193,10 +211,12 @@ export const LoginScreen: React.FC = () => {
               />
               <TouchableOpacity
                 style={s.eyeBtn}
-                onPress={() => setShowPassword(prev => !prev)}
+                onPress={() => setShowPassword((prev) => !prev)}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 activeOpacity={0.7}
-                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
                 accessibilityRole="button"
               >
                 {showPassword ? (
@@ -217,7 +237,9 @@ export const LoginScreen: React.FC = () => {
           {loading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={s.btnText}>{isRegister ? 'Create Account' : 'Sign In'}</Text>
+            <Text style={s.btnText}>
+              {isRegister ? "Create Account" : "Sign In"}
+            </Text>
           )}
         </TouchableOpacity>
       </View>
@@ -228,16 +250,38 @@ export const LoginScreen: React.FC = () => {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 24, paddingTop: STATUS_BAR_PADDING + 16 },
-  logoBox: { alignItems: 'center', marginBottom: 24 },
-  appName: { fontSize: 32, fontWeight: '800', color: colors.brand, marginTop: 8 },
+  logoBox: { alignItems: "center", marginBottom: 24 },
+  appName: {
+    fontSize: 32,
+    fontWeight: "800",
+    color: colors.brand,
+    marginTop: 8,
+  },
   tagline: { fontSize: 13, color: colors.textMuted, marginTop: 4 },
-  tabBar: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 12, padding: 4, marginBottom: 20 },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
+  tabBar: {
+    flexDirection: "row",
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 20,
+  },
+  tab: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: "center" },
   tabActive: { backgroundColor: colors.brand },
-  tabText: { color: colors.textMuted, fontWeight: '600', fontSize: 13 },
-  tabTextActive: { color: '#fff', fontWeight: '800' },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 22, borderWidth: 1, borderColor: colors.border },
-  label: { color: colors.textMain, fontSize: 13, fontWeight: '600', marginBottom: 6 },
+  tabText: { color: colors.textMuted, fontWeight: "600", fontSize: 13 },
+  tabTextActive: { color: "#fff", fontWeight: "800" },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  label: {
+    color: colors.textMain,
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 6,
+  },
   input: {
     backgroundColor: colors.surfaceElevated,
     color: colors.textMain,
@@ -249,8 +293,8 @@ const s = StyleSheet.create({
     borderColor: colors.border,
   },
   passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.surfaceElevated,
     borderRadius: 10,
     marginBottom: 14,
@@ -266,9 +310,15 @@ const s = StyleSheet.create({
   },
   eyeBtn: {
     padding: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
-  btn: { backgroundColor: colors.brand, padding: 15, borderRadius: 10, alignItems: 'center', marginTop: 6 },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  btn: {
+    backgroundColor: colors.brand,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 6,
+  },
+  btnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
 });

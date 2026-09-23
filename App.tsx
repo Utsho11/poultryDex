@@ -3,9 +3,11 @@ import { NavigationContainer, createNavigationContainerRef } from "@react-naviga
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { View, Text, StatusBar, ActivityIndicator, Image } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "./src/context/AuthContext";
 import { DrawerProvider } from "./src/context/DrawerContext";
+import { AlertProvider } from "./src/context/AlertContext";
 import { CustomDrawer } from "./src/components/CustomDrawer";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { DashboardScreen } from "./src/screens/DashboardScreen";
@@ -30,8 +32,6 @@ import {
   ClipboardList,
   Tag,
   CircleDollarSign,
-  BarChart3,
-  Users,
 } from "lucide-react-native";
 
 const Tab = createBottomTabNavigator();
@@ -204,18 +204,22 @@ function AppNavigator() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <DrawerProvider>
-        <NavigationContainer ref={navigationRef}>
-          <StatusBar
-            barStyle="dark-content"
-            backgroundColor="transparent"
-            translucent
-          />
-          <AppNavigator />
-          <CustomDrawer navigation={navigationRef} />
-        </NavigationContainer>
-      </DrawerProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AlertProvider>
+        <AuthProvider>
+          <DrawerProvider>
+            <NavigationContainer ref={navigationRef}>
+              <StatusBar
+                barStyle="dark-content"
+                backgroundColor="transparent"
+                translucent
+              />
+              <AppNavigator />
+              <CustomDrawer navigation={navigationRef} />
+            </NavigationContainer>
+          </DrawerProvider>
+        </AuthProvider>
+      </AlertProvider>
+    </SafeAreaProvider>
   );
 }
