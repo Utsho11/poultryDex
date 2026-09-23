@@ -3,11 +3,9 @@ import Constants from "expo-constants";
 
 // Production & Local API Base URL
 const debuggerHost = Constants.expoConfig?.hostUri;
-const detectedIp = debuggerHost ? debuggerHost.split(":")[0] : "192.168.0.132";
 
 const rawBaseUrl =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (__DEV__ ? `http://${detectedIp}:4000/api` : "https://poultrydex.vercel.app/api");
+  process.env.EXPO_PUBLIC_API_URL || "https://poultrydex.vercel.app/api";
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
 
@@ -67,7 +65,12 @@ export async function apiFetch(
   if (!response.ok)
     throw new Error(data.error || data.message || "Request failed");
 
-  if (data && typeof data === "object" && data.success === true && "data" in data) {
+  if (
+    data &&
+    typeof data === "object" &&
+    data.success === true &&
+    "data" in data
+  ) {
     return data.data;
   }
   return data;
