@@ -1,0 +1,384 @@
+// PoultryDex Database Design
+// Use in https://dbdiagram.io or VS Code DBML extension to view and edit visually
+
+Project PoultryDex {
+  database_type: 'PostgreSQL'
+  Note: 'Multi-tenant Farm & Poultry Management Database Schema'
+}
+
+// ----------------------------------------------------
+// ENUMS & TYPES
+// ----------------------------------------------------
+
+Enum user_role {
+  owner
+  manager
+  worker
+}
+
+Enum subscription_plan {
+  free
+  pro
+}
+
+Enum animal_type {
+  poultry
+  layer
+  broiler
+}
+
+Enum batch_type {
+  layer
+  broiler
+}
+
+Enum batch_status {
+  active
+  closed
+}
+
+Enum health_type {
+  checkup
+  vaccination
+  injection
+  treatment
+}
+
+Enum other_expense_category {
+  medicine
+  labor
+  utility
+  equipment
+  maintenance
+  transport
+  other
+}
+
+Enum sale_item_type {
+  egg
+  chicken
+}
+
+Enum sale_unit {
+  piece
+  tray
+  kg
+  bird
+}
+
+Enum sale_status {
+  paid
+  partial
+  due
+}
+
+Enum payment_method {
+  cash
+  bkash
+  bank
+  other
+}
+
+// ----------------------------------------------------
+// TABLES
+// ----------------------------------------------------
+
+Table farms {
+  id varchar(36) [pk, note: 'UUID / Primary Key']
+  owner_id varchar(36) [note: 'Refers to primary owner user']
+  name varchar(255) [not null]
+  animal_type animal_type [not null, default: 'poultry']
+  location varchar(255)
+  plan subscription_plan [not null, default: 'free']
+  timezone varchar(100) [default: 'UTC']
+  date date
+  created_at timestamp [default: `now()`]
+
+  Note: 'Tenants / Farm profiles'
+}
+
+Table users {
+  id varchar(36) [pk, note: 'UUID / Primary Key']
+  farm_id varchar(36) [note: 'Default tenant farm']
+  active_farm_id varchar(36) [note: 'Currently active farm']
+  name varchar(255) [not null]
+  email varchar(255) [unique]
+  phone varchar(50)
+  role user_role [not null, default: 'worker']
+  is_active boolean [default: true]
+  fcm_tokens text [note: 'JSON array or comma-separated tokens for push notifications']
+  created_at timestamp [default: `now()`]
+
+  Note: 'User accounts (Owners, Managers, Workers)'
+}
+
+Table batches {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  name varchar(255) [not null]
+  breed varchar(100) [not null]
+  type batch_type [default: 'layer']
+  shed varchar(100)
+  start_date date [not null]
+  initial_count int [not null, default: 0]
+  current_count int [not null, default: 0]
+  status batch_status [not null, default: 'active']
+  last_log_date date
+  closed_at timestamp
+  created_at timestamp [default: `now()`]
+
+  Note: 'Flocks / Bird batches under a farm'
+}
+
+Table batch_workers {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36) [not null]
+  worker_id varchar(36) [not null]
+  assigned_at timestamp [default: `now()`]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+
+  Note: 'Worker assignment to specific batches'
+}
+
+Table daily_logs {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36) [not null]
+  entry_id varchar(100)
+  date date [not null]
+  egg_count int [not null, default: 0]
+  broken_egg_count int [not null, default: 0]
+  dead_count int [not null, default: 0]
+  feed_given_kg decimal(10,2) [not null, default: 0.00]
+  water_given_liters decimal(10,2) [not null, default: 0.00]
+  recorded_by varchar(36) [not null]
+  recorded_by_name varchar(255)
+  notes text
+  created_at timestamp [default: `now()`]
+
+  Note: 'Daily egg production, mortality, feed and water logs'
+}
+
+Table medicine_doses {
+  id varchar(36) [pk]
+  daily_log_id varchar(36) [not null]
+  name varchar(255) [not null]
+  dose varchar(100) [not null]
+  unit varchar(50) [not null]
+
+  Note: 'Medicine doses logged during daily routines'
+}
+
+Table health_records {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36) [not null]
+  date date [not null]
+  type health_type [not null]
+  description text [not null]
+  medicine_used varchar(255)
+  performed_by varchar(255) [not null]
+  cost decimal(10,2) [default: 0.00]
+  attachment_urls text
+  created_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Vaccinations, checkups, injections, medical treatments'
+}
+
+Table feed_categories {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  name varchar(100) [not null, note: 'Feed name / type created by farm owner (e.g., Starter, Grower, Layer Phase 1)']
+  description text
+  created_by varchar(36) [not null, note: 'Farm owner / manager who created this category']
+  is_active boolean [default: true]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+
+  Note: 'Custom feed categories managed by the farm owner'
+}
+
+Table feed_expenses {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36) [note: 'Optional: allocate expense to specific flock']
+  feed_category_id varchar(36) [not null, note: 'Selected feed category/type for this purchase']
+  amount decimal(12,2) [not null]
+  currency varchar(10) [default: 'BDT']
+  feed_bags decimal(10,2) [note: 'Number of bags purchased']
+  feed_kg decimal(10,2) [note: 'Total weight in kg']
+  cost_per_bag decimal(10,2) [note: 'Calculated or unit price per bag']
+  date date [not null]
+  note text
+  receipt_url varchar(500)
+  recorded_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Feed purchases and expenses linked directly to feed category'
+}
+
+Table other_expenses {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36) [note: 'Optional: allocate expense to specific flock']
+  worker_id varchar(36) [note: 'Linked worker if category is labor']
+  category other_expense_category [not null]
+  amount decimal(12,2) [not null]
+  currency varchar(10) [default: 'BDT']
+  date date [not null]
+  note text
+  receipt_url varchar(500)
+  recorded_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Non-feed farm operational expenses (labor, medicine, utility, equipment, etc.)'
+}
+
+Table feed_stocks {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  feed_category_id varchar(36) [not null, note: 'Refers to owner-defined feed category']
+  bag_price decimal(10,2) [not null]
+  bags decimal(10,2) [not null]
+  total_kg decimal(10,2) [not null]
+  total_cost decimal(12,2) [not null]
+  date date [not null]
+  note text
+  recorded_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Feed inventory tracking by feed category'
+}
+
+Table customers {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  name varchar(255) [not null]
+  phone varchar(50) [not null]
+  address text
+  total_due decimal(12,2) [default: 0.00]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+
+  Note: 'Egg and bird customers with running balances'
+}
+
+Table sales {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  batch_id varchar(36)
+  customer_id varchar(36)
+  customer_name varchar(255)
+  customer_phone varchar(50)
+  date date [not null]
+  total_amount decimal(12,2) [not null, default: 0.00]
+  amount_paid decimal(12,2) [not null, default: 0.00]
+  amount_due decimal(12,2) [not null, default: 0.00]
+  status sale_status [not null, default: 'due']
+  notes text
+  recorded_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Sale invoice headers'
+}
+
+Table sale_items {
+  id varchar(36) [pk]
+  sale_id varchar(36) [not null]
+  type sale_item_type [not null]
+  quantity int [not null]
+  crates int
+  loose_eggs int
+  bird_count int
+  weight_kg decimal(10,2)
+  unit sale_unit [not null]
+  unit_price decimal(10,2) [not null]
+  subtotal decimal(12,2) [not null]
+
+  Note: 'Line items per sale invoice (Eggs by crate/piece or birds by weight/count)'
+}
+
+Table payments {
+  id varchar(36) [pk]
+  farm_id varchar(36) [not null]
+  customer_id varchar(36) [not null]
+  customer_name varchar(255)
+  customer_phone varchar(50)
+  sale_id varchar(36)
+  amount decimal(12,2) [not null]
+  date date [not null]
+  method payment_method [default: 'cash']
+  notes text
+  recorded_by varchar(36) [not null]
+  created_at timestamp [default: `now()`]
+
+  Note: 'Payments received from customers towards sales or total due'
+}
+
+// ----------------------------------------------------
+// RELATIONSHIPS (FOREIGN KEYS)
+// ----------------------------------------------------
+
+// Farms & Users
+Ref: farms.owner_id > users.id [delete: set null]
+Ref: users.farm_id > farms.id [delete: set null]
+Ref: users.active_farm_id > farms.id [delete: set null]
+
+// Batches
+Ref: batches.farm_id > farms.id [delete: cascade]
+
+// Batch Workers
+Ref: batch_workers.farm_id > farms.id [delete: cascade]
+Ref: batch_workers.batch_id > batches.id [delete: cascade]
+Ref: batch_workers.worker_id > users.id [delete: cascade]
+
+// Daily Logs & Medicine Doses
+Ref: daily_logs.farm_id > farms.id [delete: cascade]
+Ref: daily_logs.batch_id > batches.id [delete: cascade]
+Ref: daily_logs.recorded_by > users.id [delete: restrict]
+Ref: medicine_doses.daily_log_id > daily_logs.id [delete: cascade]
+
+// Health Records
+Ref: health_records.farm_id > farms.id [delete: cascade]
+Ref: health_records.batch_id > batches.id [delete: cascade]
+Ref: health_records.created_by > users.id [delete: restrict]
+
+// Feed Categories
+Ref: feed_categories.farm_id > farms.id [delete: cascade]
+Ref: feed_categories.created_by > users.id [delete: restrict]
+
+// Feed Expenses
+Ref: feed_expenses.farm_id > farms.id [delete: cascade]
+Ref: feed_expenses.batch_id > batches.id [delete: set null]
+Ref: feed_expenses.feed_category_id > feed_categories.id [delete: restrict]
+Ref: feed_expenses.recorded_by > users.id [delete: restrict]
+
+// Other Expenses
+Ref: other_expenses.farm_id > farms.id [delete: cascade]
+Ref: other_expenses.batch_id > batches.id [delete: set null]
+Ref: other_expenses.worker_id > users.id [delete: set null]
+Ref: other_expenses.recorded_by > users.id [delete: restrict]
+
+// Feed Stocks
+Ref: feed_stocks.farm_id > farms.id [delete: cascade]
+Ref: feed_stocks.feed_category_id > feed_categories.id [delete: restrict]
+Ref: feed_stocks.recorded_by > users.id [delete: restrict]
+
+// Customers & Receivables
+Ref: customers.farm_id > farms.id [delete: cascade]
+
+// Sales & Line Items
+Ref: sales.farm_id > farms.id [delete: cascade]
+Ref: sales.batch_id > batches.id [delete: set null]
+Ref: sales.customer_id > customers.id [delete: set null]
+Ref: sales.recorded_by > users.id [delete: restrict]
+Ref: sale_items.sale_id > sales.id [delete: cascade]
+
+// Payments
+Ref: payments.farm_id > farms.id [delete: cascade]
+Ref: payments.customer_id > customers.id [delete: cascade]
+Ref: payments.sale_id > sales.id [delete: set null]
+Ref: payments.recorded_by > users.id [delete: restrict]

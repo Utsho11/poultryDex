@@ -1,0 +1,246 @@
+-- =====================================================================
+-- PoultryDex Database ERD Schema (.TXT format for Lucidchart ERD Import)
+-- =====================================================================
+
+CREATE TABLE farms (
+    id VARCHAR(36) PRIMARY KEY,
+    owner_id VARCHAR(36),
+    name VARCHAR(255) NOT NULL,
+    animal_type VARCHAR(50) NOT NULL DEFAULT 'poultry',
+    location VARCHAR(255),
+    plan VARCHAR(50) NOT NULL DEFAULT 'free',
+    timezone VARCHAR(100) DEFAULT 'UTC',
+    date DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE users (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36),
+    active_farm_id VARCHAR(36),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    phone VARCHAR(50),
+    role VARCHAR(50) NOT NULL DEFAULT 'worker',
+    is_active BOOLEAN DEFAULT TRUE,
+    fcm_tokens TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_users_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE SET NULL,
+    CONSTRAINT fk_users_active_farm FOREIGN KEY (active_farm_id) REFERENCES farms(id) ON DELETE SET NULL
+);
+
+ALTER TABLE farms ADD CONSTRAINT fk_farms_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL;
+
+CREATE TABLE batches (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    breed VARCHAR(100) NOT NULL,
+    type VARCHAR(50) DEFAULT 'layer',
+    shed VARCHAR(100),
+    start_date DATE NOT NULL,
+    initial_count INT NOT NULL DEFAULT 0,
+    current_count INT NOT NULL DEFAULT 0,
+    status VARCHAR(50) NOT NULL DEFAULT 'active',
+    last_log_date DATE,
+    closed_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_batches_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE
+);
+
+CREATE TABLE batch_workers (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36) NOT NULL,
+    worker_id VARCHAR(36) NOT NULL,
+    assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_batch_workers_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_batch_workers_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE,
+    CONSTRAINT fk_batch_workers_worker FOREIGN KEY (worker_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE daily_logs (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36) NOT NULL,
+    entry_id VARCHAR(100),
+    date DATE NOT NULL,
+    egg_count INT NOT NULL DEFAULT 0,
+    broken_egg_count INT NOT NULL DEFAULT 0,
+    dead_count INT NOT NULL DEFAULT 0,
+    feed_given_kg DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    water_given_liters DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    recorded_by VARCHAR(36) NOT NULL,
+    recorded_by_name VARCHAR(255),
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_daily_logs_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_daily_logs_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE,
+    CONSTRAINT fk_daily_logs_user FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE medicine_doses (
+    id VARCHAR(36) PRIMARY KEY,
+    daily_log_id VARCHAR(36) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    dose VARCHAR(100) NOT NULL,
+    unit VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_medicine_doses_log FOREIGN KEY (daily_log_id) REFERENCES daily_logs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE health_records (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36) NOT NULL,
+    date DATE NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    medicine_used VARCHAR(255),
+    performed_by VARCHAR(255) NOT NULL,
+    cost DECIMAL(10, 2) DEFAULT 0.00,
+    attachment_urls TEXT,
+    created_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_health_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_health_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE,
+    CONSTRAINT fk_health_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE feed_categories (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    created_by VARCHAR(36) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_feed_categories_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_feed_categories_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE feed_expenses (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36),
+    feed_category_id VARCHAR(36) NOT NULL,
+    amount DECIMAL(12, 2) NOT NULL,
+    currency VARCHAR(10) DEFAULT 'BDT',
+    feed_bags DECIMAL(10, 2),
+    feed_kg DECIMAL(10, 2),
+    cost_per_bag DECIMAL(10, 2),
+    date DATE NOT NULL,
+    note TEXT,
+    receipt_url VARCHAR(500),
+    recorded_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_feed_expenses_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_feed_expenses_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL,
+    CONSTRAINT fk_feed_expenses_category FOREIGN KEY (feed_category_id) REFERENCES feed_categories(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_feed_expenses_creator FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE other_expenses (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36),
+    worker_id VARCHAR(36),
+    category VARCHAR(50) NOT NULL,
+    amount DECIMAL(12, 2) NOT NULL,
+    currency VARCHAR(10) DEFAULT 'BDT',
+    date DATE NOT NULL,
+    note TEXT,
+    receipt_url VARCHAR(500),
+    recorded_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_other_expenses_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_other_expenses_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL,
+    CONSTRAINT fk_other_expenses_worker FOREIGN KEY (worker_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_other_expenses_creator FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE feed_stocks (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    feed_category_id VARCHAR(36) NOT NULL,
+    bag_price DECIMAL(10, 2) NOT NULL,
+    bags DECIMAL(10, 2) NOT NULL,
+    total_kg DECIMAL(10, 2) NOT NULL,
+    total_cost DECIMAL(12, 2) NOT NULL,
+    date DATE NOT NULL,
+    note TEXT,
+    recorded_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_feed_stocks_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_feed_stocks_category FOREIGN KEY (feed_category_id) REFERENCES feed_categories(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_feed_stocks_creator FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE customers (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    address TEXT,
+    total_due DECIMAL(12, 2) DEFAULT 0.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_customers_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE
+);
+
+CREATE TABLE sales (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    batch_id VARCHAR(36),
+    customer_id VARCHAR(36),
+    customer_name VARCHAR(255),
+    customer_phone VARCHAR(50),
+    date DATE NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    amount_paid DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    amount_due DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(50) NOT NULL DEFAULT 'due',
+    notes TEXT,
+    recorded_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sales_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_sales_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL,
+    CONSTRAINT fk_sales_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL,
+    CONSTRAINT fk_sales_creator FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE sale_items (
+    id VARCHAR(36) PRIMARY KEY,
+    sale_id VARCHAR(36) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    quantity INT NOT NULL,
+    crates INT,
+    loose_eggs INT,
+    bird_count INT,
+    weight_kg DECIMAL(10, 2),
+    unit VARCHAR(50) NOT NULL,
+    unit_price DECIMAL(10, 2) NOT NULL,
+    subtotal DECIMAL(12, 2) NOT NULL,
+    CONSTRAINT fk_sale_items_sale FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+);
+
+CREATE TABLE payments (
+    id VARCHAR(36) PRIMARY KEY,
+    farm_id VARCHAR(36) NOT NULL,
+    customer_id VARCHAR(36) NOT NULL,
+    customer_name VARCHAR(255),
+    customer_phone VARCHAR(50),
+    sale_id VARCHAR(36),
+    amount DECIMAL(12, 2) NOT NULL,
+    date DATE NOT NULL,
+    method VARCHAR(50) DEFAULT 'cash',
+    notes TEXT,
+    recorded_by VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_payments_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_payments_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+    CONSTRAINT fk_payments_sale FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL,
+    CONSTRAINT fk_payments_creator FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE RESTRICT
+);

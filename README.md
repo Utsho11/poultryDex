@@ -18,6 +18,7 @@
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - **Node.js** >= 18.x
 - **npm** >= 9.x
 - **Expo CLI** (`npm install -g expo-cli` or `npx expo`)

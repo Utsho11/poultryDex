@@ -1,0 +1,161 @@
+Table Name	Column Name	Data Type	Key	Nullable	Foreign Key Reference	Description
+farms	id	VARCHAR(36)	PK	No		Unique identifier for the farm
+farms	owner_id	VARCHAR(36)	FK	Yes	users.id	Primary owner of the farm
+farms	name	VARCHAR(255)		No		Farm name
+farms	animal_type	VARCHAR(50)		No		Type of farming: poultry / layer / broiler
+farms	location	VARCHAR(255)		Yes		Farm physical location
+farms	plan	VARCHAR(50)		No		Subscription tier: free / pro
+farms	timezone	VARCHAR(100)		Yes		Local timezone (e.g. UTC)
+farms	date	DATE		Yes		Farm registration or start date
+farms	created_at	TIMESTAMP		Yes		Record creation timestamp
+users	id	VARCHAR(36)	PK	No		User unique identifier
+users	farm_id	VARCHAR(36)	FK	Yes	farms.id	Default farm association
+users	active_farm_id	VARCHAR(36)	FK	Yes	farms.id	Currently selected active farm
+users	name	VARCHAR(255)		No		User full name
+users	email	VARCHAR(255)		Yes		User email address (unique)
+users	phone	VARCHAR(50)		Yes		User contact phone number
+users	role	VARCHAR(50)		No		Role: owner / manager / worker
+users	is_active	BOOLEAN		No		Account active status
+users	fcm_tokens	TEXT		Yes		Push notification FCM tokens
+users	created_at	TIMESTAMP		Yes		Record creation timestamp
+batches	id	VARCHAR(36)	PK	No		Unique flock / batch identifier
+batches	farm_id	VARCHAR(36)	FK	No	farms.id	Farm managing this batch
+batches	name	VARCHAR(255)		No		Batch / flock name
+batches	breed	VARCHAR(100)		No		Bird breed
+batches	type	VARCHAR(50)		Yes		Batch type: layer / broiler
+batches	shed	VARCHAR(100)		Yes		Shed or coop identifier
+batches	start_date	DATE		No		Flock arrival / start date
+batches	initial_count	INT		No		Initial number of birds
+batches	current_count	INT		No		Current live bird count
+batches	status	VARCHAR(50)		No		Status: active / closed
+batches	last_log_date	DATE		Yes		Date of the last operational log
+batches	closed_at	TIMESTAMP		Yes		Date and time the flock was closed
+batches	created_at	TIMESTAMP		Yes		Record creation timestamp
+batch_workers	id	VARCHAR(36)	PK	No		Junction table primary key
+batch_workers	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+batch_workers	batch_id	VARCHAR(36)	FK	No	batches.id	Flock reference
+batch_workers	worker_id	VARCHAR(36)	FK	No	users.id	Assigned worker reference
+batch_workers	assigned_at	TIMESTAMP		Yes		Date of worker assignment
+batch_workers	created_at	TIMESTAMP		Yes		Record creation timestamp
+batch_workers	updated_at	TIMESTAMP		Yes		Record update timestamp
+daily_logs	id	VARCHAR(36)	PK	No		Unique daily entry identifier
+daily_logs	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+daily_logs	batch_id	VARCHAR(36)	FK	No	batches.id	Flock reference
+daily_logs	entry_id	VARCHAR(100)		Yes		External entry identifier
+daily_logs	date	DATE		No		Log calendar date
+daily_logs	egg_count	INT		No		Good eggs collected
+daily_logs	broken_egg_count	INT		No		Cracked / broken eggs collected
+daily_logs	dead_count	INT		No		Mortality count
+daily_logs	feed_given_kg	DECIMAL(10,2)		No		Weight of feed consumed in kg
+daily_logs	water_given_liters	DECIMAL(10,2)		No		Volume of water consumed in liters
+daily_logs	recorded_by	VARCHAR(36)	FK	No	users.id	User ID who submitted log
+daily_logs	recorded_by_name	VARCHAR(255)		Yes		Denormalized user name
+daily_logs	notes	TEXT		Yes		Operational remarks
+daily_logs	created_at	TIMESTAMP		Yes		Record creation timestamp
+medicine_doses	id	VARCHAR(36)	PK	No		Dose entry primary key
+medicine_doses	daily_log_id	VARCHAR(36)	FK	No	daily_logs.id	Parent daily log entry
+medicine_doses	name	VARCHAR(255)		No		Medicine or vitamin title
+medicine_doses	dose	VARCHAR(100)		No		Dosage measurement
+medicine_doses	unit	VARCHAR(50)		No		Unit of dose (ml, g, etc.)
+health_records	id	VARCHAR(36)	PK	No		Medical record identifier
+health_records	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+health_records	batch_id	VARCHAR(36)	FK	No	batches.id	Flock reference
+health_records	date	DATE		No		Treatment or intervention date
+health_records	type	VARCHAR(50)		No		Type: checkup / vaccination / injection / treatment
+health_records	description	TEXT		No		Medical findings / procedures
+health_records	medicine_used	VARCHAR(255)		Yes		Medication administered
+health_records	performed_by	VARCHAR(255)		No		Veterinarian or technician name
+health_records	cost	DECIMAL(10,2)		Yes		Treatment cost
+health_records	attachment_urls	TEXT		Yes		Prescription / invoice attachments
+health_records	created_by	VARCHAR(36)	FK	No	users.id	User who filed record
+health_records	created_at	TIMESTAMP		Yes		Record creation timestamp
+feed_categories	id	VARCHAR(36)	PK	No		Feed category primary key
+feed_categories	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference (tenant scope)
+feed_categories	name	VARCHAR(100)		No		Feed type/category name created by owner
+feed_categories	description	TEXT		Yes		Category notes or formula description
+feed_categories	created_by	VARCHAR(36)	FK	No	users.id	Farm owner or manager who created it
+feed_categories	is_active	BOOLEAN		No		Active status flag
+feed_categories	created_at	TIMESTAMP		Yes		Creation timestamp
+feed_categories	updated_at	TIMESTAMP		Yes		Update timestamp
+feed_expenses	id	VARCHAR(36)	PK	No		Feed expense primary key
+feed_expenses	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+feed_expenses	batch_id	VARCHAR(36)	FK	Yes	batches.id	Optional flock assignment
+feed_expenses	feed_category_id	VARCHAR(36)	FK	No	feed_categories.id	Mandatory feed type selected during entry
+feed_expenses	amount	DECIMAL(12,2)		No		Total expense amount
+feed_expenses	currency	VARCHAR(10)		Yes		Currency code (default BDT)
+feed_expenses	feed_bags	DECIMAL(10,2)		Yes		Total feed bags purchased
+feed_expenses	feed_kg	DECIMAL(10,2)		Yes		Total weight in kg
+feed_expenses	cost_per_bag	DECIMAL(10,2)		Yes		Unit cost per bag
+feed_expenses	date	DATE		No		Purchase date
+feed_expenses	note	TEXT		Yes		Expense description / vendor notes
+feed_expenses	receipt_url	VARCHAR(500)		Yes		Digital receipt image URL
+feed_expenses	recorded_by	VARCHAR(36)	FK	No	users.id	User who recorded the expense
+feed_expenses	created_at	TIMESTAMP		Yes		Record creation timestamp
+other_expenses	id	VARCHAR(36)	PK	No		General expense primary key
+other_expenses	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+other_expenses	batch_id	VARCHAR(36)	FK	Yes	batches.id	Optional flock assignment
+other_expenses	worker_id	VARCHAR(36)	FK	Yes	users.id	Optional worker for labor payout
+other_expenses	category	VARCHAR(50)		No		Expense category: medicine/labor/utility/equipment/other
+other_expenses	amount	DECIMAL(12,2)		No		Total expense amount
+other_expenses	currency	VARCHAR(10)		Yes		Currency code (default BDT)
+other_expenses	date	DATE		No		Expense date
+other_expenses	note	TEXT		Yes		Expense remarks
+other_expenses	receipt_url	VARCHAR(500)		Yes		Receipt attachment URL
+other_expenses	recorded_by	VARCHAR(36)	FK	No	users.id	User who recorded the expense
+other_expenses	created_at	TIMESTAMP		Yes		Record creation timestamp
+feed_stocks	id	VARCHAR(36)	PK	No		Inventory record primary key
+feed_stocks	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+feed_stocks	feed_category_id	VARCHAR(36)	FK	No	feed_categories.id	Owner-defined feed category
+feed_stocks	bag_price	DECIMAL(10,2)		No		Price per bag
+feed_stocks	bags	DECIMAL(10,2)		No		Number of bags added
+feed_stocks	total_kg	DECIMAL(10,2)		No		Total stock added in kg
+feed_stocks	total_cost	DECIMAL(12,2)		No		Total acquisition value
+feed_stocks	date	DATE		No		Stock entry date
+feed_stocks	note	TEXT		Yes		Inventory remarks
+feed_stocks	recorded_by	VARCHAR(36)	FK	No	users.id	User who added stock
+feed_stocks	created_at	TIMESTAMP		Yes		Record creation timestamp
+customers	id	VARCHAR(36)	PK	No		Customer primary key
+customers	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+customers	name	VARCHAR(255)		No		Customer or customer name
+customers	phone	VARCHAR(50)		No		Customer contact number
+customers	address	TEXT		Yes		Customer location or delivery address
+customers	total_due	DECIMAL(12,2)		Yes		Outstanding receivables balance
+customers	created_at	TIMESTAMP		Yes		Record creation timestamp
+customers	updated_at	TIMESTAMP		Yes		Record update timestamp
+sales	id	VARCHAR(36)	PK	No		Sales invoice identifier
+sales	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+sales	batch_id	VARCHAR(36)	FK	Yes	batches.id	Flock birds/eggs originated from
+sales	customer_id	VARCHAR(36)	FK	Yes	customers.id	Customer reference
+sales	customer_name	VARCHAR(255)		Yes		Customer name snapshot
+sales	customer_phone	VARCHAR(50)		Yes		Customer phone snapshot
+sales	date	DATE		No		Transaction date
+sales	total_amount	DECIMAL(12,2)		No		Invoice grand total
+sales	amount_paid	DECIMAL(12,2)		No		Initial amount paid
+sales	amount_due	DECIMAL(12,2)		No		Balance remaining on invoice
+sales	status	VARCHAR(50)		No		Payment state: paid / partial / due
+sales	notes	TEXT		Yes		Invoice remarks
+sales	recorded_by	VARCHAR(36)	FK	No	users.id	User who created the sale
+sales	created_at	TIMESTAMP		Yes		Record creation timestamp
+sale_items	id	VARCHAR(36)	PK	No		Line item identifier
+sale_items	sale_id	VARCHAR(36)	FK	No	sales.id	Parent sale invoice
+sale_items	type	VARCHAR(50)		No		Commodity: egg / chicken
+sale_items	quantity	INT		No		Item unit count
+sale_items	crates	INT		Yes		Full egg crates (30 eggs/crate)
+sale_items	loose_eggs	INT		Yes		Single loose eggs
+sale_items	bird_count	INT		Yes		Number of live birds
+sale_items	weight_kg	DECIMAL(10,2)		Yes		Total weight in kg for birds
+sale_items	unit	VARCHAR(50)		No		Billing unit: piece / tray / kg / bird
+sale_items	unit_price	DECIMAL(10,2)		No		Price per unit
+sale_items	subtotal	DECIMAL(12,2)		No		Line item total amount
+payments	id	VARCHAR(36)	PK	No		Payment ledger identifier
+payments	farm_id	VARCHAR(36)	FK	No	farms.id	Farm reference
+payments	customer_id	VARCHAR(36)	FK	No	customers.id	Customer payer reference
+payments	customer_name	VARCHAR(255)		Yes		Customer name snapshot
+payments	customer_phone	VARCHAR(50)		Yes		Customer phone snapshot
+payments	sale_id	VARCHAR(36)	FK	Yes	sales.id	Optional link to specific invoice
+payments	amount	DECIMAL(12,2)		No		Payment amount received
+payments	date	DATE		No		Payment calendar date
+payments	method	VARCHAR(50)		Yes		Channel: cash / bkash / bank / other
+payments	notes	TEXT		Yes		Transaction details / transaction ID
+payments	recorded_by	VARCHAR(36)	FK	No	users.id	User who accepted the payment
+payments	created_at	TIMESTAMP		Yes		Record creation timestamp

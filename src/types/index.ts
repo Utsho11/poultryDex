@@ -1,20 +1,30 @@
-export type UserRole = 'owner' | 'manager' | 'worker';
-export type BatchType = 'layer' | 'broiler';
-export type BatchStatus = 'active' | 'closed';
+export type UserRole = "owner" | "manager" | "worker";
+export type BatchType = "layer" | "broiler";
+export type BatchStatus = "active" | "closed";
 export type FeedCategory =
-  | 'layer_starter'
-  | 'layer_grower'
-  | 'layer_layer_1'
-  | 'broiler_starter'
-  | 'broiler_grower'
-  | 'broiler_finisher';
+  | "layer_starter"
+  | "layer_grower"
+  | "layer_layer_1"
+  | "broiler_starter"
+  | "broiler_grower"
+  | "broiler_finisher";
 
-export type ExpenseCategory = 'feed' | 'medicine' | 'labor' | 'utility' | 'equipment' | 'other';
-export type HealthRecordType = 'checkup' | 'vaccination' | 'injection' | 'treatment';
-export type SubscriptionPlan = 'free' | 'pro';
-export type SaleItemType = 'egg' | 'chicken';
+export type ExpenseCategory =
+  | "feed"
+  | "medicine"
+  | "labor"
+  | "utility"
+  | "equipment"
+  | "other";
+export type HealthRecordType =
+  | "checkup"
+  | "vaccination"
+  | "injection"
+  | "treatment";
+export type SubscriptionPlan = "free" | "pro";
+export type SaleItemType = "egg" | "chicken";
 
-export type AnimalType = 'poultry' | 'layer' | 'broiler';
+export type AnimalType = "poultry" | "layer" | "broiler";
 
 export interface IFarm {
   _id: string;
@@ -108,29 +118,34 @@ export interface IHealthRecord {
   createdAt?: string | Date;
 }
 
-export type ReminderType = 'feed' | 'water' | 'medicine' | 'custom';
-export type ReminderChannel = 'push' | 'sms';
-
-export interface IReminder {
+export interface IFeedCategory {
   _id: string;
   farmId: string;
-  batchId?: string;
-  type: ReminderType;
-  message: string;
-  cronExpression: string;
-  assignedTo?: string[];
-  channel: ReminderChannel[];
-  active: boolean;
-  createdBy: string;
+  name: string;
+  description?: string;
+  createdBy?: string;
+  isActive?: boolean;
   createdAt?: string | Date;
+  updatedAt?: string | Date;
 }
+
+export type ExpenseType = "feed" | "other";
+export type OtherExpenseCategory =
+  | "medicine"
+  | "labor"
+  | "utility"
+  | "equipment"
+  | "other";
 
 export interface IExpense {
   _id: string;
   farmId: string;
   batchId?: string;
   workerId?: string;
+  expenseType?: ExpenseType;
   category: ExpenseCategory;
+  feedCategoryId?: string | IFeedCategory;
+  costPerBag?: number;
   amount: number;
   currency: string;
   date: string;
@@ -145,7 +160,8 @@ export interface IExpense {
 export interface IFeedStock {
   _id: string;
   farmId: string;
-  category: FeedCategory;
+  feedCategoryId?: string | IFeedCategory;
+  category?: FeedCategory;
   bagPrice: number;
   bags: number;
   totalKg: number;
@@ -167,21 +183,21 @@ export interface ICustomer {
   updatedAt?: string | Date;
 }
 
-export type SaleItemUnit = 'piece' | 'tray' | 'kg' | 'bird';
+export type SaleItemUnit = "piece" | "tray" | "kg" | "bird";
 
 export interface ISaleItem {
   type: SaleItemType;
-  quantity: number;        // total egg count (piece) OR bird count
-  crates?: number;         // number of egg crates (30 eggs/crate)
-  looseEggs?: number;      // loose eggs
-  birdCount?: number;      // bird count when selling poultry
-  weightKg?: number;       // total weight in kg when selling poultry
+  quantity: number; // total egg count (piece) OR bird count
+  crates?: number; // number of egg crates (30 eggs/crate)
+  looseEggs?: number; // loose eggs
+  birdCount?: number; // bird count when selling poultry
+  weightKg?: number; // total weight in kg when selling poultry
   unit: SaleItemUnit;
   unitPrice: number;
   subtotal: number;
 }
 
-export type SaleStatus = 'paid' | 'partial' | 'due';
+export type SaleStatus = "paid" | "partial" | "due";
 
 export interface ISale {
   _id: string;
@@ -192,8 +208,8 @@ export interface ISale {
   customerPhone?: string;
   date: string;
   itemType?: SaleItemType; // Legacy support
-  quantity?: number;       // Legacy support
-  unitPrice?: number;      // Legacy support
+  quantity?: number; // Legacy support
+  unitPrice?: number; // Legacy support
   items: ISaleItem[];
   totalAmount: number;
   amountPaid: number;
@@ -204,7 +220,7 @@ export interface ISale {
   createdAt?: string | Date;
 }
 
-export type PaymentMethod = 'cash' | 'bkash' | 'bank' | 'other';
+export type PaymentMethod = "cash" | "bkash" | "bank" | "other";
 
 export interface IPayment {
   _id: string;
@@ -240,9 +256,9 @@ export interface IReportMetrics {
   totalEggsSold: number;
   totalChickensSold: number;
   // Laying & Feed Performance Metrics per Chicken
-  eggLayingRate: number;              // Percentage of laid eggs per chicken (e.g. 85.5%)
-  feedPerChickenGrams: number;        // Feed consumed in grams per chicken per day (e.g. 115g)
-  feedPerChickenPercentage: number;   // Percentage of daily feed intake relative to standard 110g target (e.g. 104.5%)
+  eggLayingRate: number; // Percentage of laid eggs per chicken (e.g. 85.5%)
+  feedPerChickenGrams: number; // Feed consumed in grams per chicken per day (e.g. 115g)
+  feedPerChickenPercentage: number; // Percentage of daily feed intake relative to standard 110g target (e.g. 104.5%)
 }
 
 export interface IAuthUser {

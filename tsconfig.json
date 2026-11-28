@@ -1,4 +1,17 @@
 {
-  "compilerOptions": {},
-  "extends": "expo/tsconfig.base"
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@app/*": ["src/app/*"],
+      "@app": ["src/app/index"],
+      "@core/*": ["src/core/*"],
+      "@core": ["src/core/index"],
+      "@features/*": ["src/features/*"],
+      "@features": ["src/features/index"],
+      "@types/*": ["src/types/*"],
+      "@types": ["src/types/index"]
+    }
+  }
 }

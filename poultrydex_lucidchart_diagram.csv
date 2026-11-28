@@ -1,0 +1,41 @@
+Id,Name,Shape Library,Page ID,Contained By,Group,Line Source,Line Destination,Source Arrow,Destination Arrow,Text Area 1
+1,Process,flowchart,1,,,,,farms\n--\nPK id\nFK owner_id\nname\nanimal_type\nlocation\nplan\ntimezone
+2,Process,flowchart,1,,,,,users\n--\nPK id\nFK farm_id\nFK active_farm_id\nname\nemail\nphone\nrole\nis_active
+3,Process,flowchart,1,,,,,batches\n--\nPK id\nFK farm_id\nname\nbreed\ntype\nshed\nstart_date\ninitial_count\ncurrent_count\nstatus
+4,Process,flowchart,1,,,,,batch_workers\n--\nPK id\nFK farm_id\nFK batch_id\nFK worker_id\nassigned_at
+5,Process,flowchart,1,,,,,daily_logs\n--\nPK id\nFK farm_id\nFK batch_id\nFK recorded_by\ndate\negg_count\nbroken_egg_count\ndead_count\nfeed_given_kg\nwater_given_liters
+6,Process,flowchart,1,,,,,medicine_doses\n--\nPK id\nFK daily_log_id\nname\ndose\nunit
+7,Process,flowchart,1,,,,,health_records\n--\nPK id\nFK farm_id\nFK batch_id\nFK created_by\ndate\ntype\ndescription\nperformed_by\ncost
+8,Process,flowchart,1,,,,,feed_categories\n--\nPK id\nFK farm_id\nFK created_by\nname\ndescription\nis_active
+9,Process,flowchart,1,,,,,feed_expenses\n--\nPK id\nFK farm_id\nFK batch_id\nFK feed_category_id\nFK recorded_by\namount\nfeed_bags\nfeed_kg\ndate
+10,Process,flowchart,1,,,,,other_expenses\n--\nPK id\nFK farm_id\nFK batch_id\nFK worker_id\nFK recorded_by\ncategory\namount\ndate
+11,Process,flowchart,1,,,,,feed_stocks\n--\nPK id\nFK farm_id\nFK feed_category_id\nFK recorded_by\nbag_price\nbags\ntotal_kg\ntotal_cost\ndate
+12,Process,flowchart,1,,,,,customers\n--\nPK id\nFK farm_id\nname\nphone\naddress\ntotal_due
+13,Process,flowchart,1,,,,,sales\n--\nPK id\nFK farm_id\nFK batch_id\nFK customer_id\nFK recorded_by\ndate\ntotal_amount\namount_paid\namount_due\nstatus
+14,Process,flowchart,1,,,,,sale_items\n--\nPK id\nFK sale_id\ntype\nquantity\ncrates\nloose_eggs\nbird_count\nunit\nunit_price\nsubtotal
+15,Process,flowchart,1,,,,,payments\n--\nPK id\nFK farm_id\nFK customer_id\nFK sale_id\nFK recorded_by\namount\ndate\nmethod
+101,Line,,1,,,,1,2,None,Arrow,1:N (farm users)
+102,Line,,1,,,,1,3,None,Arrow,1:N (batches)
+103,Line,,1,,,,1,8,None,Arrow,1:N (feed categories)
+104,Line,,1,,,,1,9,None,Arrow,1:N (feed expenses)
+105,Line,,1,,,,1,10,None,Arrow,1:N (other expenses)
+106,Line,,1,,,,1,11,None,Arrow,1:N (feed stocks)
+107,Line,,1,,,,1,12,None,Arrow,1:N (customers)
+108,Line,,1,,,,1,13,None,Arrow,1:N (sales)
+109,Line,,1,,,,1,15,None,Arrow,1:N (payments)
+110,Line,,1,,,,3,4,None,Arrow,1:N (batch workers)
+111,Line,,1,,,,2,4,None,Arrow,1:N (worker assignments)
+112,Line,,1,,,,3,5,None,Arrow,1:N (daily logs)
+113,Line,,1,,,,5,6,None,Arrow,1:N (medicine doses)
+114,Line,,1,,,,3,7,None,Arrow,1:N (health records)
+115,Line,,1,,,,8,9,None,Arrow,1:N (feed category to feed expenses)
+116,Line,,1,,,,8,11,None,Arrow,1:N (feed category to feed stocks)
+117,Line,,1,,,,12,13,None,Arrow,1:N (customer sales)
+118,Line,,1,,,,12,15,None,Arrow,1:N (customer payments)
+119,Line,,1,,,,13,14,None,Arrow,1:N (sale items)
+120,Line,,1,,,,13,15,None,Arrow,1:N (sale payments)
+121,Line,,1,,,,2,8,None,Arrow,created_by (owner)
+122,Line,,1,,,,2,9,None,Arrow,recorded_by
+123,Line,,1,,,,2,10,None,Arrow,recorded_by
+124,Line,,1,,,,2,13,None,Arrow,recorded_by
+125,Line,,1,,,,2,15,None,Arrow,recorded_by
